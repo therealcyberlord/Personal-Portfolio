@@ -62,10 +62,10 @@ const resumeData: ResumeExperience[] = [
     endDate: "Present",
     location: "Greater Boston, MA",
     description: [
-      "Build a quantitative analytics platform for biopharma from 0 to 1, generating six-figure revenue and cutting manual work by 40%",
-      "Architect multi-agent systems (LangChain, Langfuse) that synthesize decks, transcripts, cross-tabs, and surveys into commercial insights, accelerating qualitative and quantitative research",
-      "Own development of a digital twin offering that simulates audience personas to test marketing messages, building the orchestration layer that integrates agents across teams",
-      "Ship full-stack features (React, Koa.js, PostgreSQL, AWS) adopted across both enterprise clients and internal teams"
+      "Build a quantitative analytics platform for primary market research from 0 to 1, cutting manual analyst work by 40%",
+      "Architect multi-agent systems (LangChain, Langfuse) that synthesize slide decks, transcripts, cross-tabs, and surveys into commercial insights",
+      "Build the orchestrator agent and A2A (Agent2Agent) integration that coordinates task-specific agents developed by other engineering teams",
+      "Own the user-facing development of a new digital twins product (synthetic personas for pharma stakeholders) for life sciences commercialization"
     ],
     logo: Trinitylogo,
     logoFullBleed: true
