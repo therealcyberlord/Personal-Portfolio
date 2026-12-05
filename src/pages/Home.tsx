@@ -107,7 +107,6 @@ const Home = () => {
         }
       />
 
-      {/* Impact Highlights */}
       <section className="px-6 py-10 md:py-16">
         <div className="mx-auto max-w-5xl">
           <SectionHeading eyebrow="Selected metrics" title="Impact & achievements" />
@@ -128,7 +127,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Publications */}
       <section className="px-6 py-12 md:py-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading eyebrow="Research & writing" title="Publications" />
@@ -163,7 +161,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Skills */}
       <section className="px-6 py-12 md:py-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading eyebrow="Toolkit" title="Technical expertise" />
@@ -189,7 +186,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Contact CTA */}
       <section className="mt-8 border-t border-gray-800 px-6 pt-20 pb-24 md:mt-12 md:pt-32 md:pb-36">
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow text-sky-400">Get in touch</p>

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
 import usePageTitle from "@/hooks/usePageTitle";
 
-import type { GameState } from "./dino-game/types";
+import type { GameState, Obstacle } from "./dino-game/types";
 import {
   BIRD_SPRITE_DOWN,
   BIRD_SPRITE_UP,
@@ -42,8 +42,8 @@ const NotFound = () => {
   usePageTitle("Page not found");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameLoopRef = useRef<number | undefined>(undefined);
-  const [score, setScore] = useState<number>(0);
-  const [gameOver, setGameOver] = useState<boolean>(false);
+  const [score, setScore] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
 
   const stateRef = useRef<GameState>({
     dinoY: GROUND_Y,
@@ -88,22 +88,15 @@ const NotFound = () => {
       const oy = y - config.height;
       drawSprite(ctx, config.bodySprite, DINO_X, oy, COLOR_PRIMARY);
 
-      // Leg animation
       const isLeftLeg = s.frameCount % LEG_ANIMATION_FRAME_INTERVAL < LEG_ANIMATION_HALF_INTERVAL;
-      const legs = isLeftLeg ? config.legsLeft : config.legsRight;
-      const legsY = oy + config.bodySprite.length * PIXEL_SIZE;
-
-      if (s.isJumping || !s.started) {
-        drawSprite(ctx, config.legsLeft, DINO_X, legsY, COLOR_PRIMARY);
-      } else {
-        drawSprite(ctx, legs, DINO_X, legsY, COLOR_PRIMARY);
-      }
+      const legs = s.isJumping || !s.started || isLeftLeg ? config.legsLeft : config.legsRight;
+      drawSprite(ctx, legs, DINO_X, oy + config.bodySprite.length * PIXEL_SIZE, COLOR_PRIMARY);
     },
     [drawSprite],
   );
 
   const drawObstacle = useCallback(
-    (ctx: CanvasRenderingContext2D, obs: { type: string; x: number; y: number; scale: number }): void => {
+    (ctx: CanvasRenderingContext2D, obs: Obstacle): void => {
       if (obs.type === "cactus") {
         const spriteH = CACTUS_SPRITE.length * obs.scale;
         const oy = GROUND_Y - spriteH;
@@ -382,13 +375,8 @@ const NotFound = () => {
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
 
-    const canvas = canvasRef.current;
-    if (canvas) {
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        drawStartScreen(ctx);
-      }
-    }
+    const ctx = canvasRef.current?.getContext("2d");
+    if (ctx) drawStartScreen(ctx);
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);

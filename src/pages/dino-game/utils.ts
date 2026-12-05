@@ -24,9 +24,6 @@ import {
   OBSTACLE_SPAWN_INTERVAL_MIN,
 } from "./constants";
 
-/**
- * Check if two axis-aligned bounding boxes collide
- */
 export const checkAABBCollision = (a: Box, b: Box): boolean => {
   return (
     a.x < b.x + b.w &&
@@ -36,9 +33,6 @@ export const checkAABBCollision = (a: Box, b: Box): boolean => {
   );
 };
 
-/**
- * Find the rightmost x position among all obstacles
- */
 export const getRightmostObstacleX = (obstacles: Obstacle[]): number => {
   let rightmostX = 0;
   for (const obs of obstacles) {
@@ -50,32 +44,20 @@ export const getRightmostObstacleX = (obstacles: Obstacle[]): number => {
   return rightmostX;
 };
 
-/**
- * Calculate required gap between obstacles based on game speed
- */
 export const calculateObstacleGap = (speed: number): number => {
   return MIN_OBSTACLE_GAP + speed * 15;
 };
 
-/**
- * Check if we can spawn a new obstacle
- */
 export const canSpawnObstacle = (state: GameState): boolean => {
   const rightmostX = getRightmostObstacleX(state.obstacles);
   const gap = calculateObstacleGap(state.speed);
   return rightmostX <= CANVAS_WIDTH - gap;
 };
 
-/**
- * Determine if last obstacle was a high-flying bird
- */
 export const isHighBird = (obstacle: Obstacle | null): boolean => {
   return obstacle?.type === "bird" && obstacle.y < GROUND_Y - 60;
 };
 
-/**
- * Select obstacle type based on score and last obstacle
- */
 export const selectObstacleType = (
   state: GameState,
   lastObstacle: Obstacle | null,
@@ -83,7 +65,6 @@ export const selectObstacleType = (
 ): ObstacleType => {
   const rightmostX = getRightmostObstacleX(state.obstacles);
 
-  // Birds only appear after score threshold
   if (state.score <= BIRD_SPAWN_SCORE_THRESHOLD) {
     return "cactus";
   }
@@ -107,9 +88,6 @@ export const selectObstacleType = (
   return Math.random() > 0.65 ? "bird" : "cactus";
 };
 
-/**
- * Create a cactus obstacle
- */
 export const createCactus = (): Obstacle => {
   const scale = Math.random() > 0.5 ? 4 : 3;
   const spriteH = CACTUS_SPRITE.length * scale;
@@ -124,9 +102,6 @@ export const createCactus = (): Obstacle => {
   };
 };
 
-/**
- * Create a bird obstacle
- */
 export const createBird = (lastObstacle: Obstacle | null, gap: number): Obstacle => {
   const scale = 3;
   const birdW = 7 * scale;
@@ -162,9 +137,6 @@ export const createBird = (lastObstacle: Obstacle | null, gap: number): Obstacle
   };
 };
 
-/**
- * Create dino hitbox based on current state
- */
 export const createDinoHitbox = (state: GameState): Box => {
   const isDucking = state.isDucking && !state.isJumping;
   const config = isDucking ? DINO_CONFIGS.ducking : DINO_CONFIGS.standing;
@@ -177,9 +149,6 @@ export const createDinoHitbox = (state: GameState): Box => {
   };
 };
 
-/**
- * Create obstacle hitbox
- */
 export const createObstacleHitbox = (obstacle: Obstacle): Box => {
   return {
     x: obstacle.x + OBSTACLE_HITBOX_INSET_X,
@@ -189,9 +158,6 @@ export const createObstacleHitbox = (obstacle: Obstacle): Box => {
   };
 };
 
-/**
- * Calculate spawn interval based on score
- */
 export const calculateSpawnInterval = (score: number): number => {
   return Math.max(
     OBSTACLE_SPAWN_INTERVAL_MIN,
@@ -199,9 +165,6 @@ export const calculateSpawnInterval = (score: number): number => {
   );
 };
 
-/**
- * Format score with leading zeros
- */
 export const formatScore = (score: number): string => {
   return String(Math.floor(score)).padStart(5, "0");
 };
