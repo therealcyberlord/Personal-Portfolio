@@ -1,10 +1,11 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
 import { prefersReducedMotion } from "@/hooks/useSequence";
 import { SITE } from "@/data/site";
 import profileImage from "/images/profile.jpg";
 import { GREETING_NEXT, TOPICS, isTopic } from "./topics";
+import { chatReducer, load } from "./chatReducer";
 import type { AskProps, Topic, TopicKey } from "./types";
 
 const TYPING_MS = 500;
@@ -59,8 +60,6 @@ const TypingDots = () => (
   </div>
 );
 
-type Phase = "typing" | "answering" | "idle";
-
 /**
  * Scripted chat for the home page. Each question is mirrored in the URL
  * (`#/?ask=grove`) so any answer can be shared as a link.
@@ -68,8 +67,7 @@ type Phase = "typing" | "answering" | "idle";
 const Chat = () => {
   const [params, setParams] = useSearchParams();
   const askParam = params.get("ask");
-  const [thread, setThread] = useState<TopicKey[]>(() => (isTopic(askParam) ? [askParam] : []));
-  const [phase, setPhase] = useState<Phase>(() => (thread.length ? "typing" : "idle"));
+  const [{ thread, phase }, dispatch] = useReducer(chatReducer, isTopic(askParam) ? askParam : null, load);
   // The ?ask value this component last wrote; any other value came from outside navigation
   const written = useRef(askParam);
   const lastQuestion = useRef<HTMLDivElement>(null);
@@ -79,13 +77,12 @@ const Chat = () => {
   useEffect(() => {
     if (askParam === written.current) return;
     written.current = askParam;
-    setThread(isTopic(askParam) ? [askParam] : []);
-    setPhase(isTopic(askParam) ? "typing" : "idle");
+    dispatch({ type: "load", topic: isTopic(askParam) ? askParam : null });
   }, [askParam]);
 
   useEffect(() => {
     if (phase !== "typing") return;
-    const timer = setTimeout(() => setPhase("answering"), prefersReducedMotion() ? 0 : TYPING_MS);
+    const timer = setTimeout(() => dispatch({ type: "typed" }), prefersReducedMotion() ? 0 : TYPING_MS);
     return () => clearTimeout(timer);
   }, [phase]);
 
@@ -94,12 +91,13 @@ const Chat = () => {
     lastQuestion.current?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }, [thread.length]);
 
-  const onShown = useCallback(() => setPhase("idle"), []);
+  // Stable identity: each Answer restarts its timer when this changes
+  const onShown = useCallback(() => dispatch({ type: "shown" }), []);
 
   const ask = (topic: TopicKey) => {
+    // Ignore clicks while an answer is still arriving
     if (phase !== "idle") return;
-    setThread((t) => [...t, topic]);
-    setPhase("typing");
+    dispatch({ type: "ask", topic });
     written.current = topic;
     setParams({ ask: topic }, { replace: true });
     // The pressed button is about to unmount; keep keyboard focus in the reply tray
@@ -107,7 +105,7 @@ const Chat = () => {
   };
 
   const restart = () => {
-    setThread([]);
+    dispatch({ type: "load", topic: null });
     written.current = null;
     setParams({}, { replace: true });
     tray.current?.focus({ preventScroll: true });
