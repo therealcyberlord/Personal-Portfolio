@@ -16,17 +16,17 @@ type TimelineEntryProps = {
 
 const TimelineEntry = ({ title, organization, logo, logoFullBleed, dates, location, bullets }: TimelineEntryProps) => (
   <article className="grid gap-5 py-10 sm:grid-cols-[3.5rem_1fr] sm:gap-6">
-    <div className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl ring-1 ring-gray-700/60 ${logoFullBleed ? "" : "bg-white p-2"}`}>
+    <div className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl ring-1 ring-navy-700/60 ${logoFullBleed ? "" : "bg-white p-2"}`}>
       <img src={logo} alt={`${organization} logo`} className={`h-full w-full ${logoFullBleed ? "object-cover" : "object-contain"}`} />
     </div>
 
     <div>
       <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between md:gap-6">
         <div>
-          <h3 className="text-xl font-medium text-gray-200">{title}</h3>
-          <p className="mt-0.5 text-sky-400">{organization}</p>
+          <h3 className="text-xl font-medium text-navy-200">{title}</h3>
+          <p className="mt-0.5 text-gold-400">{organization}</p>
         </div>
-        <div className="shrink-0 font-mono text-xs leading-relaxed text-gray-500 md:text-right">
+        <div className="shrink-0 font-mono text-xs leading-relaxed text-navy-500 md:text-right">
           <p>{dates}</p>
           <p>{location}</p>
         </div>
@@ -34,8 +34,8 @@ const TimelineEntry = ({ title, organization, logo, logoFullBleed, dates, locati
 
       <ul className="mt-5 space-y-2.5">
         {bullets.map((bullet) => (
-          <li key={bullet} className="flex gap-3 leading-relaxed text-gray-300">
-            <span className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-sky-400/70" aria-hidden="true" />
+          <li key={bullet} className="flex gap-3 leading-relaxed text-navy-300">
+            <span className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-gold-400/70" aria-hidden="true" />
             <span>{bullet}</span>
           </li>
         ))}
@@ -62,8 +62,8 @@ const Resume = () => {
         />
 
         <section aria-labelledby="experience-heading" className="mb-20">
-          <h2 id="experience-heading" className="display text-3xl text-gray-200">Experience</h2>
-          <div className="mt-4 divide-y divide-gray-800 border-t border-gray-800">
+          <h2 id="experience-heading" className="display text-3xl text-navy-200">Experience</h2>
+          <div className="mt-4 divide-y divide-navy-800 border-t border-navy-800">
             {/* Entries are listed most recent first */}
             {resumeData.map((item) => (
               <Reveal key={`${item.institution}-${item.startDate}`}>
@@ -82,8 +82,8 @@ const Resume = () => {
         </section>
 
         <section aria-labelledby="education-heading">
-          <h2 id="education-heading" className="display text-3xl text-gray-200">Education</h2>
-          <div className="mt-4 divide-y divide-gray-800 border-t border-gray-800">
+          <h2 id="education-heading" className="display text-3xl text-navy-200">Education</h2>
+          <div className="mt-4 divide-y divide-navy-800 border-t border-navy-800">
             {educationData.map((edu) => (
               <Reveal key={`${edu.institution}-${edu.degree}`}>
                 <TimelineEntry

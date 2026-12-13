@@ -6,7 +6,7 @@ import usePageTitle from "@/hooks/usePageTitle";
 import { projects } from "@/data/projects";
 
 const StatItem = ({ icon, text }: { icon: ReactNode; text: string }) => (
-  <div className="flex items-center gap-1.5 text-sm text-gray-400">
+  <div className="flex items-center gap-1.5 text-sm text-navy-400">
     {icon}
     <span>{text}</span>
   </div>
@@ -31,22 +31,22 @@ function Projects() {
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-sky-500/40"
+                className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-gold-500/40"
               >
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <project.icon className="h-5 w-5 shrink-0 text-sky-400" aria-hidden="true" />
-                    <h2 className="text-xl font-medium text-gray-200 transition-colors group-hover:text-sky-300">
+                    <project.icon className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
+                    <h2 className="text-xl font-medium text-navy-200 transition-colors group-hover:text-gold-300">
                       {project.name}
                     </h2>
                   </div>
                   <ArrowUpRight
-                    className="h-5 w-5 shrink-0 text-gray-500 transition-[color,transform] duration-300 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sky-400"
+                    className="h-5 w-5 shrink-0 text-navy-500 transition-[color,transform] duration-300 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold-400"
                     aria-hidden="true"
                   />
                 </div>
 
-                <p className="mb-6 grow leading-relaxed text-gray-400">
+                <p className="mb-6 grow leading-relaxed text-navy-400">
                   {project.description}
                 </p>
 
@@ -60,9 +60,9 @@ function Projects() {
                 )}
 
                 {project.tags && (
-                  <ul className="flex flex-wrap gap-2 border-t border-gray-800 pt-5" aria-label="Tech stack">
+                  <ul className="flex flex-wrap gap-2 border-t border-navy-800 pt-5" aria-label="Tech stack">
                     {project.tags.map(tag => (
-                      <li key={tag} className="rounded-md bg-gray-800 px-2.5 py-1 font-mono text-xs text-gray-300">
+                      <li key={tag} className="rounded-md bg-navy-800 px-2.5 py-1 font-mono text-xs text-navy-300">
                         {tag}
                       </li>
                     ))}

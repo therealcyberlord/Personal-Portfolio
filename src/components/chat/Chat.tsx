@@ -11,7 +11,7 @@ const TYPING_MS = 500;
 const WORD_MS = 18;
 
 const bubble =
-  "rounded-[1.375rem] rounded-tl-md border border-gray-800 bg-gray-900 px-4 py-3 text-gray-300";
+  "rounded-[1.375rem] rounded-tl-md border border-navy-800 bg-navy-900 px-4 py-3 text-navy-300";
 
 /** Paragraphs whose words fade in one after another, like a streamed reply. */
 const Streamed = ({ paragraphs }: { paragraphs: string[] }) => {
@@ -43,7 +43,7 @@ const Answer = ({ topic, ask, busy, onShown }: AnswerProps) => {
   const { Body } = topic;
   return (
     <div className={`${bubble} ${topic.wide ? "w-full sm:px-5 sm:py-4" : "w-fit max-w-[85%]"}`}>
-      {topic.title && <h2 className="display mb-1.5 text-xl text-gray-200">{topic.title}</h2>}
+      {topic.title && <h2 className="display mb-1.5 text-xl text-navy-200">{topic.title}</h2>}
       <Streamed paragraphs={topic.paragraphs} />
       {showBody && Body && <div className="chat-rise"><Body ask={ask} busy={busy} /></div>}
     </div>
@@ -54,7 +54,7 @@ const TypingDots = () => (
   <div className={`${bubble} flex w-fit gap-1.5 py-4`} role="status">
     <span className="sr-only">Xingyu is typing</span>
     {[0, 1, 2].map((i) => (
-      <span key={i} className="chat-dot h-1.5 w-1.5 rounded-full bg-gray-400 opacity-40" style={{ animationDelay: `${i * 150}ms` }} />
+      <span key={i} className="chat-dot h-1.5 w-1.5 rounded-full bg-navy-400 opacity-40" style={{ animationDelay: `${i * 150}ms` }} />
     ))}
   </div>
 );
@@ -120,11 +120,11 @@ const Chat = () => {
 
   return (
     <section aria-label="Chat with Xingyu" className="mx-auto flex min-h-svh max-w-3xl flex-col px-4 pt-28 sm:px-6">
-      <header className="flex flex-col items-center border-b border-gray-800 pb-6 text-center">
+      <header className="flex flex-col items-center border-b border-navy-800 pb-6 text-center">
         <img src={profileImage} alt={`Portrait of ${SITE.name}`} width={80} height={80} fetchPriority="high"
-          className="h-20 w-20 rounded-full object-cover ring-1 ring-sky-400/30" />
-        <h1 className="display mt-3 text-3xl text-gray-200">{SITE.name}</h1>
-        <p className="mt-1 text-[15px] text-gray-400">Software Engineer at Trinity Life Sciences · Cambridge, MA</p>
+          className="h-20 w-20 rounded-full object-cover ring-1 ring-gold-400/30" />
+        <h1 className="display mt-3 text-3xl text-navy-200">{SITE.name}</h1>
+        <p className="mt-1 text-[15px] text-navy-400">Software Engineer at Trinity Life Sciences · Cambridge, MA</p>
       </header>
 
       <div className="flex-1 space-y-3 py-6">
@@ -137,14 +137,14 @@ const Chat = () => {
           </p>
           <p>
             Pick a question below, or skip straight to my{" "}
-            <Link to="/resume" className="text-sky-400 underline decoration-sky-400/40 underline-offset-4 hover:text-sky-300">resume</Link>.
+            <Link to="/resume" className="text-gold-400 underline decoration-gold-400/40 underline-offset-4 hover:text-gold-300">resume</Link>.
           </p>
         </div>
 
         {thread.map((topic, i) => (
           <Fragment key={i}>
             <div ref={i === last ? lastQuestion : undefined} className="chat-rise flex scroll-mt-28 justify-end pt-3">
-              <p className="max-w-[85%] rounded-[1.375rem] rounded-tr-md bg-sky-500 px-4 py-2 font-medium text-gray-950">
+              <p className="max-w-[85%] rounded-[1.375rem] rounded-tr-md bg-gold-500 px-4 py-2 font-medium text-navy-950">
                 {TOPICS[topic].question}
               </p>
             </div>
@@ -155,8 +155,8 @@ const Chat = () => {
         ))}
       </div>
 
-      <div className="sticky bottom-0 -mx-4 bg-gradient-to-t from-gray-950 from-70% to-transparent px-4 pt-6 pb-4 sm:-mx-6 sm:px-6 sm:pb-6">
-        <div className="flex items-end gap-2 rounded-[1.75rem] border border-gray-700/70 bg-gray-900 p-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)]">
+      <div className="sticky bottom-0 -mx-4 bg-gradient-to-t from-navy-950 from-70% to-transparent px-4 pt-6 pb-4 sm:-mx-6 sm:px-6 sm:pb-6">
+        <div className="flex items-end gap-2 rounded-[1.75rem] border border-navy-700/70 bg-navy-900 p-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)]">
           <div ref={tray} tabIndex={-1} className="flex min-w-0 flex-1 flex-wrap gap-2 outline-none" role="group" aria-label="Questions you can ask">
             {suggestions.map((topic) => (
               <button
@@ -164,7 +164,7 @@ const Chat = () => {
                 type="button"
                 onClick={() => ask(topic)}
                 disabled={busy}
-                className="rounded-full border border-sky-500/40 px-3.5 py-1.5 text-[15px] text-sky-300 transition-colors duration-300 hover:border-sky-400 hover:bg-sky-400/10 hover:text-sky-200 disabled:opacity-40 disabled:hover:bg-transparent"
+                className="rounded-full border border-gold-500/40 px-3.5 py-1.5 text-[15px] text-gold-300 transition-colors duration-300 hover:border-gold-400 hover:bg-gold-400/10 hover:text-gold-200 disabled:opacity-40 disabled:hover:bg-transparent"
               >
                 {TOPICS[topic].question}
               </button>
@@ -177,7 +177,7 @@ const Chat = () => {
               disabled={busy}
               aria-label="Start over"
               title="Start over"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-800 hover:text-gray-200 disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-navy-500 transition-colors hover:bg-navy-800 hover:text-navy-200 disabled:opacity-40"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
