@@ -62,10 +62,10 @@ const resumeData: ResumeExperience[] = [
     endDate: "Present",
     location: "Greater Boston, MA",
     description: [
-      "Build a quantitative analytics platform for primary market research from 0 to 1, cutting manual analyst work by 40%",
-      "Architect multi-agent systems (LangChain, Langfuse) that synthesize slide decks, transcripts, cross-tabs, and surveys into commercial insights",
-      "Design the orchestrator agent and A2A (Agent2Agent) integration that coordinates task-specific agents developed by other engineering teams",
-      "Own the user-facing development of a new digital twins product (synthetic personas for pharma stakeholders) for life sciences commercialization"
+      "Build a quantitative analytics platform from 0 to 1, generating six-figure revenue and cutting manual work on client deliverables by 40%",
+      "Architect multi-agent systems using LangChain to synthesize slide decks, transcripts, crosstabs, and survey data into commercial insights for life sciences market research",
+      "Own the agent orchestration layer for a new digital twins product simulating pharma audiences, building out Agent2Agent (A2A) support to integrate agents from other engineering teams",
+      "Ship full-stack features (Node.js, React, PostgreSQL, AWS) for enterprise platforms used by 1,000+ monthly active users"
     ],
     logo: Trinitylogo,
     logoFullBleed: true
@@ -78,8 +78,8 @@ const resumeData: ResumeExperience[] = [
     location: "Amherst, MA",
     description: [
       "Co-authored and presented MedQA-CS, a benchmark for evaluating LLMs via simulated clinical examinations (EACL 2026)",
-      "Researched agentic design patterns (planning, reflection, GraphRAG) and test-time compute scaling to improve reasoning, benchmarked across medical reasoning tasks of varying complexity",
-      "Curated a synthetic dataset distilled from GPT-4 to fine-tune Qwen/Llama as LLM-as-a-judge evaluators, achieving 93% correlation with experts on information gathering and physical exams"
+      "Researched agentic design patterns (planning, reflection, GraphRAG) and test-time compute scaling, benchmarked across medical reasoning tasks of varying difficulty",
+      "Curated a synthetic dataset to fine-tune Qwen/Llama as LLM-as-a-judge evaluators, achieving 93% agreement with experts on information gathering and physical exam sections"
     ],
     logo: CICSlogo
   },
