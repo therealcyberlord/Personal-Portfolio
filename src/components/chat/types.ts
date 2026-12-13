@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 
 export type TopicKey =
   | "now" | "experience" | "skills" | "education" | "projects" | "research" | "contact"
-  | "grove" | "pandasflow" | "covid" | "mindslm" | "humandet" | "hintings";
+  | "grove" | "pandasflow" | "covid-visualization" | "mindslm" | "humandet" | "hintings";
 
 export type AskProps = { ask: (topic: TopicKey) => void; busy: boolean };
 

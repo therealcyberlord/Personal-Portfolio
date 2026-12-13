@@ -392,7 +392,7 @@ const PICKS = [
   { topic: "pandasflow", name: "PandasFlow", line: "Agents over large CSVs", kind: "agents" },
   { topic: "hintings", name: "Hintings AI", line: "RAG, Best Product nominee", kind: "agents" },
   { topic: "mindslm", name: "MindSLM", line: "Small models for therapy", kind: "research" },
-  { topic: "covid", name: "COVID-19 analysis", line: "574K views on Kaggle", kind: "data" },
+  { topic: "covid-visualization", name: "COVID-19 analysis", line: "574K views on Kaggle", kind: "data" },
   { topic: "humandet", name: "Human detection", line: "ML for Child Rescue", kind: "research" },
 ] as const;
 const FILTERS = [["all", "All"], ["agents", "Agents"], ["research", "Research"], ["data", "Data"]] as const;

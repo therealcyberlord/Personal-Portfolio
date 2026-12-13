@@ -73,7 +73,7 @@ export const TOPICS: Record<TopicKey, Topic> = {
     wide: true,
     next: ["grove", "hintings", "projects"],
   },
-  covid: {
+  "covid-visualization": {
     question: "The COVID notebook",
     title: "COVID-19 data analysis",
     paragraphs: ["I started this notebook in my senior year of high school to make sense of the pandemic with public data, and kept expanding it through college. It became one of the most popular notebooks in Kaggle's health category."],
