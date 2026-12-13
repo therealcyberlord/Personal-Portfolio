@@ -70,16 +70,18 @@ const Chat = () => {
   const askParam = params.get("ask");
   const [thread, setThread] = useState<TopicKey[]>(() => (isTopic(askParam) ? [askParam] : []));
   const [phase, setPhase] = useState<Phase>(() => (thread.length ? "typing" : "idle"));
-  // The ?ask value this component last wrote or read; anything else came from outside navigation
-  const [syncedAsk, setSyncedAsk] = useState(askParam);
+  // The ?ask value this component last wrote; any other value came from outside navigation
+  const written = useRef(askParam);
   const lastQuestion = useRef<HTMLDivElement>(null);
   const tray = useRef<HTMLDivElement>(null);
 
-  if (askParam !== syncedAsk) {
-    setSyncedAsk(askParam);
+  // Keyed on the URL itself: React Router commits URL changes in a transition, after our own state updates
+  useEffect(() => {
+    if (askParam === written.current) return;
+    written.current = askParam;
     setThread(isTopic(askParam) ? [askParam] : []);
     setPhase(isTopic(askParam) ? "typing" : "idle");
-  }
+  }, [askParam]);
 
   useEffect(() => {
     if (phase !== "typing") return;
@@ -98,7 +100,7 @@ const Chat = () => {
     if (phase !== "idle") return;
     setThread((t) => [...t, topic]);
     setPhase("typing");
-    setSyncedAsk(topic);
+    written.current = topic;
     setParams({ ask: topic }, { replace: true });
     // The pressed button is about to unmount; keep keyboard focus in the reply tray
     tray.current?.focus({ preventScroll: true });
@@ -106,7 +108,7 @@ const Chat = () => {
 
   const restart = () => {
     setThread([]);
-    setSyncedAsk(null);
+    written.current = null;
     setParams({}, { replace: true });
     tray.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
