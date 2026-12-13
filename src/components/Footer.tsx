@@ -1,5 +1,6 @@
 import { Mail } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { useLocation } from "react-router-dom";
 import { SITE } from "@/data/site";
 
 const socialLinks = [
@@ -9,7 +10,11 @@ const socialLinks = [
 ];
 
 const Footer = () => {
+  const { pathname } = useLocation();
   const currentYear = new Date().getFullYear();
+
+  // The chat home ends at its reply bar; a site footer under it breaks the chat feel
+  if (pathname === "/") return null;
 
   return (
     <footer className="border-t border-gray-800 px-6">
