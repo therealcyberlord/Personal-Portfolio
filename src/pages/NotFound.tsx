@@ -287,18 +287,18 @@ const NotFound = () => {
   }, [handleJump]);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-gray-950 px-6 pt-28 pb-16">
-      <p className="eyebrow text-sky-400">Error 404</p>
-      <h1 className="display mt-3 text-7xl text-gray-200">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-navy-950 px-6 pt-28 pb-16">
+      <p className="eyebrow text-gold-400">Error 404</p>
+      <h1 className="display mt-3 text-7xl text-navy-200">
         Page not found
       </h1>
-      <p className="mt-4 mb-10 text-gray-400">
+      <p className="mt-4 mb-10 text-navy-400">
         This route doesn't exist, so here's a game while you're here.
       </p>
 
-      <div className="mb-4 max-w-full overflow-hidden rounded-xl border border-gray-800 bg-gray-200 p-4">
+      <div className="mb-4 max-w-full overflow-hidden rounded-xl border border-navy-800 bg-navy-200 p-4">
         <div className="mb-2 flex items-center justify-between px-1">
-          <span className="font-mono text-sm text-gray-600">
+          <span className="font-mono text-sm text-navy-600">
             Score: {formatScore(score)}
           </span>
           {gameOver && (
@@ -319,13 +319,13 @@ const NotFound = () => {
         />
       </div>
 
-      <p className="mb-8 font-mono text-xs text-gray-500">
+      <p className="mb-8 font-mono text-xs text-navy-500">
         Space / Up to jump · Down to duck · Tap to jump
       </p>
 
       <Link
         to="/"
-        className="inline-flex items-center gap-2 rounded-lg bg-gray-200 px-5 py-2.5 font-medium text-gray-950 transition-colors hover:bg-white active:scale-[0.98]"
+        className="inline-flex items-center gap-2 rounded-lg bg-navy-200 px-5 py-2.5 font-medium text-navy-950 transition-colors hover:bg-white active:scale-[0.98]"
       >
         <Home size={18} />
         Back to home
