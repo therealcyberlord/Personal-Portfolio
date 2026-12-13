@@ -38,6 +38,121 @@ import {
   selectObstacleType,
 } from "./dino-game/utils";
 
+const drawSprite = (
+  ctx: CanvasRenderingContext2D,
+  sprite: number[][],
+  ox: number,
+  oy: number,
+  scale = PIXEL_SIZE,
+): void => {
+  ctx.fillStyle = COLOR_PRIMARY;
+  for (let row = 0; row < sprite.length; row++) {
+    for (let col = 0; col < sprite[row].length; col++) {
+      if (sprite[row][col]) {
+        ctx.fillRect(ox + col * scale, oy + row * scale, scale, scale);
+      }
+    }
+  }
+};
+
+const drawDino = (ctx: CanvasRenderingContext2D, s: GameState): void => {
+  const config = s.isDucking && !s.isJumping ? DINO_CONFIGS.ducking : DINO_CONFIGS.standing;
+  const oy = s.dinoY - config.height;
+  drawSprite(ctx, config.bodySprite, DINO_X, oy);
+
+  const isLeftLeg = s.frameCount % LEG_ANIMATION_FRAME_INTERVAL < LEG_ANIMATION_HALF_INTERVAL;
+  const legs = s.isJumping || !s.started || isLeftLeg ? config.legsLeft : config.legsRight;
+  drawSprite(ctx, legs, DINO_X, oy + config.bodySprite.length * PIXEL_SIZE);
+};
+
+const drawObstacle = (ctx: CanvasRenderingContext2D, s: GameState, obs: Obstacle): void => {
+  if (obs.type === "cactus") {
+    drawSprite(ctx, CACTUS_SPRITE, obs.x, GROUND_Y - CACTUS_SPRITE.length * obs.scale, obs.scale);
+    return;
+  }
+  const isWingsUp = s.frameCount % BIRD_WING_ANIMATION_INTERVAL < BIRD_WING_ANIMATION_HALF_INTERVAL;
+  drawSprite(ctx, isWingsUp ? BIRD_SPRITE_UP : BIRD_SPRITE_DOWN, obs.x, obs.y, obs.scale);
+};
+
+const drawScene = (ctx: CanvasRenderingContext2D, s: GameState): void => {
+  ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+  ctx.strokeStyle = COLOR_PRIMARY;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y + 1);
+  ctx.lineTo(CANVAS_WIDTH, GROUND_Y + 1);
+  ctx.stroke();
+
+  ctx.fillStyle = COLOR_PRIMARY;
+  for (let i = 0; i < 30; i++) {
+    const dotX = ((i * 29 + s.frameCount * 2) % (CANVAS_WIDTH + 20)) - 10;
+    ctx.fillRect(dotX, GROUND_Y + 5 + (i % 3) * 3, 2, 1);
+  }
+
+  drawDino(ctx, s);
+  s.obstacles.forEach((obs) => drawObstacle(ctx, s, obs));
+
+  ctx.fillStyle = COLOR_PRIMARY;
+  ctx.font = "16px monospace";
+  ctx.textAlign = "right";
+  ctx.fillText(formatScore(s.score), CANVAS_WIDTH - 20, 30);
+};
+
+const drawStartScreen = (ctx: CanvasRenderingContext2D, s: GameState): void => {
+  drawScene(ctx, s);
+  ctx.fillStyle = COLOR_PRIMARY;
+  ctx.font = "18px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("Press Space or Tap to start", CANVAS_WIDTH / 2, 80);
+};
+
+const drawGameOver = (ctx: CanvasRenderingContext2D, s: GameState): void => {
+  drawScene(ctx, s);
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
+  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+  const boxW = 260;
+  const boxH = 90;
+  const boxX = (CANVAS_WIDTH - boxW) / 2;
+  const boxY = 40;
+
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+  ctx.fill();
+  ctx.strokeStyle = "#d1d5db";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = COLOR_PRIMARY;
+  ctx.font = "bold 20px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("GAME OVER", CANVAS_WIDTH / 2, boxY + 30);
+
+  ctx.font = "16px monospace";
+  ctx.fillText(`Score: ${formatScore(s.score)}`, CANVAS_WIDTH / 2, boxY + 55);
+
+  ctx.font = "13px monospace";
+  ctx.fillStyle = "#888";
+  ctx.fillText("Press Space or Tap to play again", CANVAS_WIDTH / 2, boxY + 78);
+};
+
+const spawnObstacle = (state: GameState): void => {
+  if (!canSpawnObstacle(state)) return;
+
+  const lastObstacle = state.obstacles[state.obstacles.length - 1] ?? null;
+  const gap = calculateObstacleGap(state.speed);
+  const type = selectObstacleType(state, lastObstacle, gap);
+  state.obstacles.push(type === "cactus" ? createCactus() : createBird(lastObstacle, gap));
+};
+
+const hasCollision = (state: GameState): boolean => {
+  const dinoBox = createDinoHitbox(state);
+  return state.obstacles.some((obs) => checkAABBCollision(dinoBox, createObstacleHitbox(obs)));
+};
+
 const NotFound = () => {
   usePageTitle("Page not found");
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -58,284 +173,76 @@ const NotFound = () => {
     started: false,
   });
 
-  const drawSprite = useCallback(
-    (
-      ctx: CanvasRenderingContext2D,
-      sprite: number[][],
-      ox: number,
-      oy: number,
-      color: string,
-      scale = PIXEL_SIZE,
-    ): void => {
-      ctx.fillStyle = color;
-      for (let row = 0; row < sprite.length; row++) {
-        for (let col = 0; col < sprite[row].length; col++) {
-          if (sprite[row][col]) {
-            ctx.fillRect(ox + col * scale, oy + row * scale, scale, scale);
-          }
-        }
-      }
-    },
-    [],
-  );
-
-  const drawDino = useCallback(
-    (ctx: CanvasRenderingContext2D, y: number): void => {
-      const s = stateRef.current;
-      const config =
-        s.isDucking && !s.isJumping ? DINO_CONFIGS.ducking : DINO_CONFIGS.standing;
-
-      const oy = y - config.height;
-      drawSprite(ctx, config.bodySprite, DINO_X, oy, COLOR_PRIMARY);
-
-      const isLeftLeg = s.frameCount % LEG_ANIMATION_FRAME_INTERVAL < LEG_ANIMATION_HALF_INTERVAL;
-      const legs = s.isJumping || !s.started || isLeftLeg ? config.legsLeft : config.legsRight;
-      drawSprite(ctx, legs, DINO_X, oy + config.bodySprite.length * PIXEL_SIZE, COLOR_PRIMARY);
-    },
-    [drawSprite],
-  );
-
-  const drawObstacle = useCallback(
-    (ctx: CanvasRenderingContext2D, obs: Obstacle): void => {
-      if (obs.type === "cactus") {
-        const spriteH = CACTUS_SPRITE.length * obs.scale;
-        const oy = GROUND_Y - spriteH;
-        drawSprite(ctx, CACTUS_SPRITE, obs.x, oy, COLOR_PRIMARY, obs.scale);
-      } else {
-        const s = stateRef.current;
-        const isWingsUp =
-          s.frameCount % BIRD_WING_ANIMATION_INTERVAL < BIRD_WING_ANIMATION_HALF_INTERVAL;
-        const sprite = isWingsUp ? BIRD_SPRITE_UP : BIRD_SPRITE_DOWN;
-        drawSprite(ctx, sprite, obs.x, obs.y, COLOR_PRIMARY, obs.scale);
-      }
-    },
-    [drawSprite],
-  );
-
-  const drawGround = useCallback((ctx: CanvasRenderingContext2D): void => {
-    const s = stateRef.current;
-
-    ctx.strokeStyle = COLOR_PRIMARY;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y + 1);
-    ctx.lineTo(CANVAS_WIDTH, GROUND_Y + 1);
-    ctx.stroke();
-
-    ctx.fillStyle = COLOR_PRIMARY;
-    for (let i = 0; i < 30; i++) {
-      const dotX = ((i * 29 + s.frameCount * 2) % (CANVAS_WIDTH + 20)) - 10;
-      ctx.fillRect(dotX, GROUND_Y + 5 + (i % 3) * 3, 2, 1);
-    }
-  }, []);
-
-  const drawScore = useCallback((ctx: CanvasRenderingContext2D): void => {
-    const s = stateRef.current;
-    ctx.fillStyle = COLOR_PRIMARY;
-    ctx.font = "16px monospace";
-    ctx.textAlign = "right";
-    ctx.fillText(formatScore(s.score), CANVAS_WIDTH - 20, 30);
-  }, []);
-
-  const drawScene = useCallback(
-    (ctx: CanvasRenderingContext2D): void => {
-      const s = stateRef.current;
-      ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-      drawGround(ctx);
-      drawDino(ctx, s.dinoY);
-      s.obstacles.forEach((obs) => drawObstacle(ctx, obs));
-      drawScore(ctx);
-    },
-    [drawDino, drawObstacle, drawGround, drawScore],
-  );
-
-  const drawStartScreen = useCallback(
-    (ctx: CanvasRenderingContext2D): void => {
-      drawScene(ctx);
-      ctx.fillStyle = COLOR_PRIMARY;
-      ctx.font = "18px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("Press Space or Tap to start", CANVAS_WIDTH / 2, 80);
-    },
-    [drawScene],
-  );
-
-  const drawGameOver = useCallback(
-    (ctx: CanvasRenderingContext2D): void => {
-      const s = stateRef.current;
-      drawScene(ctx);
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
-      ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-      const boxW = 260;
-      const boxH = 90;
-      const boxX = (CANVAS_WIDTH - boxW) / 2;
-      const boxY = 40;
-
-      ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
-      ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxW, boxH, 8);
-      ctx.fill();
-
-      ctx.strokeStyle = "#d1d5db";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxW, boxH, 8);
-      ctx.stroke();
-
-      ctx.fillStyle = COLOR_PRIMARY;
-      ctx.font = "bold 20px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("GAME OVER", CANVAS_WIDTH / 2, boxY + 30);
-
-      ctx.font = "16px monospace";
-      ctx.fillText(
-        `Score: ${formatScore(s.score)}`,
-        CANVAS_WIDTH / 2,
-        boxY + 55,
-      );
-
-      ctx.font = "13px monospace";
-      ctx.fillStyle = "#888";
-      ctx.fillText(
-        "Press Space or Tap to play again",
-        CANVAS_WIDTH / 2,
-        boxY + 78,
-      );
-    },
-    [drawScene],
-  );
-
-  const spawnObstacle = useCallback((state: GameState): void => {
-    if (!canSpawnObstacle(state)) return;
-
-    const lastObstacle = state.obstacles.length > 0
-      ? state.obstacles[state.obstacles.length - 1]
-      : null;
-    const gap = calculateObstacleGap(state.speed);
-    const type = selectObstacleType(state, lastObstacle, gap);
-
-    const obstacle = type === "cactus"
-      ? createCactus()
-      : createBird(lastObstacle, gap);
-
-    state.obstacles.push(obstacle);
-  }, []);
-
-  const resetGame = useCallback((): void => {
-    const s = stateRef.current;
-    s.dinoY = GROUND_Y;
-    s.dinoVelocity = 0;
-    s.isJumping = false;
-    s.isDucking = false;
-    s.obstacles = [];
-    s.frameCount = 0;
-    s.speed = GAME_SPEED_INITIAL;
-    s.score = 0;
-    s.gameOver = false;
-    s.started = true;
-
-    setScore(0);
-    setGameOver(false);
-  }, []);
-
-  const checkCollisions = useCallback((state: GameState): boolean => {
-    const dinoBox = createDinoHitbox(state);
-
-    for (const obs of state.obstacles) {
-      const obsBox = createObstacleHitbox(obs);
-      if (checkAABBCollision(dinoBox, obsBox)) {
-        return true;
-      }
-    }
-
-    return false;
-  }, []);
-
-  const updatePhysics = useCallback((state: GameState): void => {
-    state.dinoVelocity += GRAVITY;
-    state.dinoY += state.dinoVelocity;
-
-    if (state.dinoY >= GROUND_Y) {
-      state.dinoY = GROUND_Y;
-      state.dinoVelocity = 0;
-      state.isJumping = false;
-    }
-  }, []);
-
-  const updateObstacles = useCallback((state: GameState): void => {
-    state.obstacles = state.obstacles.filter((obs) => {
-      obs.x -= state.speed;
-      return obs.x > -50;
-    });
-  }, []);
-
-  const updateGameSpeed = useCallback((state: GameState): void => {
-    if (state.speed < GAME_SPEED_MAX) {
-      state.speed += GAME_SPEED_INCREMENT;
-    }
-  }, []);
-
   const gameLoop = useCallback((): void => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
+    const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
 
     const s = stateRef.current;
 
     if (!s.started) {
-      drawStartScreen(ctx);
+      drawStartScreen(ctx, s);
       return;
     }
 
     if (s.gameOver) {
-      drawGameOver(ctx);
+      drawGameOver(ctx, s);
       return;
     }
 
-    updatePhysics(s);
+    s.dinoVelocity += GRAVITY;
+    s.dinoY += s.dinoVelocity;
+    if (s.dinoY >= GROUND_Y) {
+      s.dinoY = GROUND_Y;
+      s.dinoVelocity = 0;
+      s.isJumping = false;
+    }
 
     s.frameCount++;
-    const spawnInterval = calculateSpawnInterval(s.score);
-    if (s.frameCount % spawnInterval === 0) {
+    if (s.frameCount % calculateSpawnInterval(s.score) === 0) {
       spawnObstacle(s);
     }
 
-    updateObstacles(s);
-    updateGameSpeed(s);
+    s.obstacles = s.obstacles.filter((obs) => {
+      obs.x -= s.speed;
+      return obs.x > -50;
+    });
+
+    if (s.speed < GAME_SPEED_MAX) {
+      s.speed += GAME_SPEED_INCREMENT;
+    }
 
     s.score += 0.1;
     setScore(Math.floor(s.score));
 
-    if (checkCollisions(s)) {
+    if (hasCollision(s)) {
       s.gameOver = true;
       setGameOver(true);
-      drawGameOver(ctx);
+      drawGameOver(ctx, s);
       return;
     }
 
-    drawScene(ctx);
+    drawScene(ctx, s);
     gameLoopRef.current = requestAnimationFrame(gameLoop);
-  }, [
-    drawStartScreen,
-    drawGameOver,
-    drawScene,
-    spawnObstacle,
-    updatePhysics,
-    updateObstacles,
-    updateGameSpeed,
-    checkCollisions,
-  ]);
+  }, []);
 
   const handleJump = useCallback((): void => {
     const s = stateRef.current;
 
     if (s.gameOver || !s.started) {
-      resetGame();
+      Object.assign(s, {
+        dinoY: GROUND_Y,
+        dinoVelocity: 0,
+        isJumping: false,
+        isDucking: false,
+        obstacles: [],
+        frameCount: 0,
+        speed: GAME_SPEED_INITIAL,
+        score: 0,
+        gameOver: false,
+        started: true,
+      });
+      setScore(0);
+      setGameOver(false);
       gameLoopRef.current = requestAnimationFrame(gameLoop);
       return;
     }
@@ -344,15 +251,7 @@ const NotFound = () => {
       s.dinoVelocity = JUMP_FORCE;
       s.isJumping = true;
     }
-  }, [resetGame, gameLoop]);
-
-  const handleDuckStart = useCallback((): void => {
-    stateRef.current.isDucking = true;
-  }, []);
-
-  const handleDuckEnd = useCallback((): void => {
-    stateRef.current.isDucking = false;
-  }, []);
+  }, [gameLoop]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
@@ -362,13 +261,13 @@ const NotFound = () => {
       }
       if (e.code === "ArrowDown") {
         e.preventDefault();
-        handleDuckStart();
+        stateRef.current.isDucking = true;
       }
     };
 
     const handleKeyUp = (e: KeyboardEvent): void => {
       if (e.code === "ArrowDown") {
-        handleDuckEnd();
+        stateRef.current.isDucking = false;
       }
     };
 
@@ -376,7 +275,7 @@ const NotFound = () => {
     window.addEventListener("keyup", handleKeyUp);
 
     const ctx = canvasRef.current?.getContext("2d");
-    if (ctx) drawStartScreen(ctx);
+    if (ctx) drawStartScreen(ctx, stateRef.current);
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
@@ -385,7 +284,7 @@ const NotFound = () => {
         cancelAnimationFrame(gameLoopRef.current);
       }
     };
-  }, [handleJump, handleDuckStart, handleDuckEnd, drawStartScreen]);
+  }, [handleJump]);
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-gray-950 px-6 pt-28 pb-16">

@@ -51,9 +51,7 @@ export const GAP_MULTIPLIER_AFTER_CACTUS = 1.5;
 export const GAP_MULTIPLIER_AFTER_HIGH_BIRD = 1.5;
 export const GAP_MULTIPLIER_SAFE_BIRD_SPAWN = 1.8;
 
-// ============================================================================
-// SPRITE DATA
-// ============================================================================
+// Sprites
 
 // T-Rex standing sprite - big forward head, tiny arms, tapering tail
 export const DINO_SPRITE = [
@@ -138,9 +136,7 @@ export const BIRD_SPRITE_DOWN = [
   [0, 0, 1, 0, 0, 0, 0],
 ];
 
-// ============================================================================
-// COMPUTED CONSTANTS
-// ============================================================================
+// Computed
 
 export const DINO_H_STAND = (DINO_SPRITE.length + 2) * PIXEL_SIZE;
 export const DINO_H_DUCK = (DINO_DUCK_SPRITE.length + 2) * PIXEL_SIZE;

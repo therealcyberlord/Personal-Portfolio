@@ -109,9 +109,6 @@ export const createBird = (lastObstacle: Obstacle | null, gap: number): Obstacle
 
   const rightmostX = lastObstacle ? lastObstacle.x + lastObstacle.width : 0;
 
-  // Two bird heights:
-  // - Low bird (ground level) - jump over it
-  // - High bird (head height) - duck under it
   let birdY: number;
 
   if (
