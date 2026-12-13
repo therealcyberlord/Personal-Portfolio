@@ -100,7 +100,7 @@ export const TOPICS: Record<TopicKey, Topic> = {
   hintings: {
     question: "Hintings AI",
     title: "Hintings AI",
-    paragraphs: ["I was the ML engineer on a team of four at AI Camp, and this is the document Q&A assistant we built. It answers from your documents, uses web search or a calculator when it needs to, and checks every answer with NVIDIA's NeMo Guardrails so it stays on topic. It was nominated for Best Product."],
+    paragraphs: ["I was the ML engineer on a team of four at AI Camp Inc. (an ed-tech startup), and this is the document Q&A assistant we built. It answers from your documents, uses web search or a calculator when it needs to, and checks every answer with NVIDIA's NeMo Guardrails so it stays on topic. It was nominated for Best Product."],
     Body: HintingsAnimation,
     wide: true,
     next: ["grove", "projects"],
