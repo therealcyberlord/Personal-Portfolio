@@ -1,83 +1,74 @@
-# Xingyu's Personal Portfolio
+# Xingyu Bian | Portfolio
 
-A modern, responsive portfolio website built with React, TypeScript, and Vite, deployed automatically to GitHub Pages using GitHub Actions.
+[![Deploy](https://github.com/therealcyberlord/Personal-Portfolio/actions/workflows/deploy-react-app.yml/badge.svg)](https://github.com/therealcyberlord/Personal-Portfolio/actions)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Live Site
+Source code for [xingyubian.com](https://xingyubian.com), the personal portfolio of Xingyu Bian.
 
-Visit the live site at: [https://xingyubian.com](https://xingyubian.com)
+## Overview
 
-## Technologies Used
+| Route       | Description                                                                 |
+| ----------- | --------------------------------------------------------------------------- |
+| `/`         | Interactive, scripted chat introducing background, skills, and featured work |
+| `/projects` | Portfolio of selected projects                                              |
+| `/resume`   | Professional experience and education timeline                              |
+| `*`         | Custom 404 page with a playable browser game                                |
 
-- **React** -  library for building user interfaces
-- **TypeScript** - Typed superset of JavaScript
-- **Vite** - Fast build tool and development server
-- **Tailwind CSS** - Utility-first CSS framework
-- **React Icons** - Popular icon library for React
-- **Lucide React** - Beautiful & consistent icons
-- **React Router** - Declarative routing for React
-- **GitHub Pages** - Hosting platform
-- **GitHub Actions** - CI/CD automation
+## Tech Stack
 
-## Project Structure
+- **Framework:** React 19 with TypeScript (strict mode)
+- **Build tooling:** Vite
+- **Styling:** Tailwind CSS v4
+- **Routing:** React Router (`HashRouter`, for GitHub Pages compatibility)
+- **Icons:** Lucide React, React Icons
+- **CI/CD:** GitHub Actions and GitHub Pages
 
-```
-├── src/
-│   ├── components/   # Reusable UI components (Nav, Profile)
-│   ├── pages/        # Page components (Home, Projects, Resume)
-│   ├── assets/       # Images and static assets
-│   ├── utils/        # Utility functions
-│   ├── App.tsx       # Main application component
-│   └── main.tsx      # Entry point
-├── public/           # Static assets (images, favicon)
-├── dist/             # Production build (generated)
-└── .github/workflows/# GitHub Actions workflows
-```
-
-## Development Setup
+## Getting Started
 
 ### Prerequisites
 
-- Node.js 22.x (LTS)
-- npm (comes with Node.js)
+- Node.js (current LTS)
+- npm
 
 ### Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/Personal-Portfolio.git
-
-# Navigate to the project directory
+git clone https://github.com/therealcyberlord/Personal-Portfolio.git
 cd Personal-Portfolio
-
-# Install dependencies
 npm install
-```
-
-### Development
-
-```bash
-# Start the development server
 npm run dev
-
-# Build for production
-npm run build
-
-# Preview the production build
-npm run preview
 ```
+
+### Scripts
+
+| Command           | Description                                      |
+| ----------------- | ------------------------------------------------ |
+| `npm run dev`     | Start the local development server               |
+| `npm run build`   | Run the type checker and create a production build in `dist/` |
+| `npm run lint`    | Lint the codebase (zero warnings allowed)        |
+| `npm run preview` | Serve the production build locally               |
+
+## Project Structure
+
+```
+src/
+├── components/     # Shared UI components
+│   └── chat/       # Home page chat: topics, answers, state reducer
+├── pages/          # Route-level pages (Home, Projects, Resume, NotFound)
+├── data/           # Site content: projects, resume, metadata
+├── hooks/          # Custom React hooks
+├── utils/          # Date and duration helpers
+├── App.tsx         # Route definitions
+└── main.tsx        # Application entry point
+public/images/      # Static image assets
+```
+
+Site content is kept separate from presentation. Projects and resume entries live in `src/data/`, and chat content lives in `src/components/chat/`. Imports use the `@/` alias, which maps to `src/`.
 
 ## Deployment
 
-This site is automatically deployed to GitHub Pages using GitHub Actions whenever changes are pushed to the `main` branch. Please checkout the github workflow for more information.
-
+Pushes to `main` start a GitHub Actions workflow that installs dependencies with `npm ci`, builds the site, and publishes `dist/` to GitHub Pages. The custom domain is configured in `CNAME`.
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
-
-## Acknowledgments
-
-- [Vite](https://vitejs.dev/) for the amazing build tool
-- [React](https://reactjs.org/) for the UI library
-- [Tailwind CSS](https://tailwindcss.com/) for the styling framework
-- [GitHub Pages](https://pages.github.com/) for free hosting
+Released under the [MIT License](LICENSE).
