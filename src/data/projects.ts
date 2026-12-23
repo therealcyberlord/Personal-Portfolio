@@ -1,6 +1,6 @@
-import { Headphones, Bot, Network, Database, Activity, BrainCircuit, type LucideIcon } from "lucide-react";
+import { Headphones, Bot, Network, Database, Activity, BrainCircuit, Clapperboard, type LucideIcon } from "lucide-react";
 
-export type Project = {
+type BaseProject = {
   name: string;
   description: string;
   url: string;
@@ -12,10 +12,30 @@ export type Project = {
     impact?: string;
     team?: string;
   };
-}
+};
+
+export type Project =
+  | (BaseProject & { kind: "repo" })
+  /** Renders an embedded YouTube player; the whole card can't be a link around it */
+  | (BaseProject & { kind: "video"; youtubeId: string; credits: string[] });
 
 export const projects: Project[] = [
   {
+    name: "Boston From Above | 3D City Fly-Over Rendered in Blender",
+    description: "A 45-second cinematic fly-over of downtown Boston, from the harbour over Faneuil Hall, the North End, the State House and Boston Common to the Back Bay towers and the skyline. Built in Blender from the City of Boston's open 3D city model and aerial photos, with procedural facades, trees and water, and parks recreated from real mapped data. Generated with Claude Opus.",
+    url: "https://www.youtube.com/watch?v=4UHMXYG6NaE",
+    kind: "video",
+    youtubeId: "4UHMXYG6NaE",
+    icon: Clapperboard,
+    tags: ["Blender", "Cycles", "Procedural Modeling", "Open GIS Data"],
+    credits: [
+      "Music: 'Clear Skies' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+      "3D buildings, terrain and aerial photos: City of Boston Planning Department, Boston 3D city model (public domain, PDDL)",
+      "Cambridge buildings and distant land: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright",
+    ],
+  },
+  {
+    kind: "repo",
     name: "COVID Exploratory Data Analysis",
     description: "Created an interactive data visualization notebook to help users explore the global impact of COVID-19. Started during my senior year of high school and continuously expanded throughout college. Now one of the most popular notebooks in Kaggle's health category.",
     url: "https://www.kaggle.com/code/therealcyberlord/coronavirus-covid-19-visualization-prediction",
@@ -28,6 +48,7 @@ export const projects: Project[] = [
     }
   },
   {
+    kind: "repo",
     name: "Grove",
     description: "A terminal-based equity research workbench that routes a stock question to specialized AI subagents (sentiment, financials, deep dives, comparisons), then synthesizes a sourced markdown report. It pulls from SEC EDGAR filings, market data, and live search, with every claim cited from tool results rather than fabricated. Built on a Deep Agents orchestrator-subagent pattern.",
     url: "https://github.com/therealcyberlord/Grove",
@@ -38,6 +59,7 @@ export const projects: Project[] = [
     }
   },
   {
+    kind: "repo",
     name: "MindSLM",
     description: "A privacy-centric framework for deploying small language models (SLMs) designed for mental health therapy applications. Includes training workflows using UnSloth, evaluation scripts with RougeL and BERTScore, and LLM-as-a-judge evaluation.",
     url: "https://github.com/therealcyberlord/MindSLM",
@@ -48,6 +70,7 @@ export const projects: Project[] = [
     }
   },
   {
+    kind: "repo",
     name: "Human Detection in Video and Audio",
     description: "An ML for Child Rescue project that detects faces in video with DETR ResNet-50 and transcribes the audio track. Its custom pipeline pairs Whisper with Pyannote Audio and RoBERTa for diarized transcription with sentiment analysis.",
     url: "https://github.com/apoorvasaraswat5/HumanDetection",
@@ -58,6 +81,7 @@ export const projects: Project[] = [
     }
   },
   {
+    kind: "repo",
     name: "Hintings AI",
     description: "A RAG system for document Q&A with external API integrations for web search and image generation. Built with LangChain, Chroma, and NeMo Guardrails. Earned a Best Product nomination among all intern projects at AI Camp.",
     url: "https://github.com/tjpel/HinTinGs",
@@ -69,6 +93,7 @@ export const projects: Project[] = [
     }
   },
   {
+    kind: "repo",
     name: "PandasFlow",
     description: "A multi-step agent that answers questions over arbitrarily large CSV datasets. Instead of feeding tables into the model, it exposes controlled tools for filtering, aggregation, and correlation, so analysis scales past the context window without a code sandbox. Built on LlamaIndex Workflows.",
     url: "https://github.com/therealcyberlord/PandasFlow",

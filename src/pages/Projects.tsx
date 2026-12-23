@@ -25,19 +25,32 @@ function Projects() {
         />
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {projects.map((project, i) => (
-            <Reveal key={project.url} delay={(i % 2) * 90} className="h-full">
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
+          {projects.map((project, i) => {
+            const link = { href: project.url, target: "_blank", rel: "noopener noreferrer" };
+            // A player can't sit inside a link, so video cards link only the title
+            const Card = project.kind === "video" ? "div" : "a";
+            return (
+            <Reveal key={project.url} delay={(i % 2) * 90} className={`h-full ${project.kind === "video" ? "md:col-span-2" : ""}`}>
+              <Card
+                {...(project.kind === "video" ? {} : link)}
                 className="card group flex h-full flex-col hover:-translate-y-0.5 hover:border-gold-500/40"
               >
+                {project.kind === "video" && (
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${project.youtubeId}`}
+                    title={project.name}
+                    className="mb-5 aspect-video w-full rounded-lg"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                )}
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <project.icon className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
                     <h2 className="text-xl font-medium text-navy-200 transition-colors group-hover:text-gold-300">
-                      {project.name}
+                      {project.kind === "video" ? <a {...link}>{project.name}</a> : project.name}
                     </h2>
                   </div>
                   <ArrowUpRight
@@ -49,6 +62,12 @@ function Projects() {
                 <p className="mb-6 grow leading-relaxed text-navy-400">
                   {project.description}
                 </p>
+
+                {project.kind === "video" && (
+                  <ul className="mb-6 space-y-1 text-xs text-navy-500" aria-label="Credits">
+                    {project.credits.map(credit => <li key={credit}>{credit}</li>)}
+                  </ul>
+                )}
 
                 {project.stats && (
                   <div className="mb-5 flex flex-wrap gap-x-4 gap-y-2">
@@ -68,9 +87,10 @@ function Projects() {
                     ))}
                   </ul>
                 )}
-              </a>
+              </Card>
             </Reveal>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
