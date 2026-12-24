@@ -37,8 +37,8 @@ export const projects: Project[] = [
   {
     kind: "repo",
     name: "Boston Flyover | Browser Flight Game",
-    description: "Fly a seaplane over downtown Boston and through ten golden rings, one above each landmark. Plays right in the browser on a computer, tablet or phone, with keyboard or touch controls. Written in plain JavaScript and WebGL2 with no libraries and no build step, on the City of Boston's open 3D city model. Generated with Claude.",
-    url: "https://boston-flyover-game.xingyubiancyberland.workers.dev",
+    description: "Fly a seaplane over downtown Boston and through ten golden rings, one above each landmark. Plays right in the browser on a computer, tablet or phone, with keyboard or touch controls. Written in plain JavaScript and WebGL2 with no libraries and no build step, on the City of Boston's open 3D city model.",
+    url: "https://flyover.xingyubian.com",
     icon: Plane,
     tags: ["JavaScript", "WebGL2", "GLSL", "Open GIS Data"],
   },
