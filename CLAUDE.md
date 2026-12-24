@@ -23,6 +23,8 @@ Uses **HashRouter** (not BrowserRouter) for GitHub Pages compatibility. Routes:
 - `/` - Home page with typing animation and skills showcase
 - `/projects` - Project portfolio grid
 - `/resume` - Work experience timeline with dark/light mode toggle
+- `/blog` - List of blog posts
+- `/blog/flyover-bench` - The flyover bench post
 
 ### Directory Structure
 

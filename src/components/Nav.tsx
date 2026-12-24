@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, FolderGit2, FileText, ExternalLink } from 'lucide-react';
+import { Home, FolderGit2, FileText, NotebookPen, ExternalLink } from 'lucide-react';
 import { FaLinkedin, FaGithub } from 'react-icons/fa';
 import { SITE } from "@/data/site";
 
 const navItems = [
   { path: "/", label: "Home", icon: <Home className="w-4 h-4" /> },
   { path: "/projects", label: "Projects", icon: <FolderGit2 className="w-4 h-4" /> },
+  { path: "/blog", label: "Blog", icon: <NotebookPen className="w-4 h-4" /> },
   { path: "/resume", label: "Resume", icon: <FileText className="w-4 h-4" /> }
 ];
 
@@ -23,7 +24,8 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const isActiveRoute = (path: string) => location.pathname === path;
+  const isActiveRoute = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4 sm:px-4">

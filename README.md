@@ -12,6 +12,7 @@ Source code for [xingyubian.com](https://xingyubian.com), the personal portfolio
 | `/`         | Interactive, scripted chat introducing background, skills, and featured work |
 | `/projects` | Portfolio of selected projects                                              |
 | `/resume`   | Professional experience and education timeline                              |
+| `/blog`     | List of blog posts                                                          |
 | `*`         | Custom 404 page with a playable browser game                                |
 
 ## Tech Stack

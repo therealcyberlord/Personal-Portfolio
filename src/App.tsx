@@ -2,6 +2,8 @@ import { HashRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "@/pages/Home";
 import Projects from "@/pages/Projects";
 import Resume from "@/pages/Resume";
+import Blog from "@/pages/Blog";
+import FlyoverBench from "@/pages/FlyoverBench";
 import NotFound from "@/pages/NotFound";
 import Navbar from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -30,6 +32,8 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/resume" element={<Resume />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/flyover-bench" element={<FlyoverBench />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>

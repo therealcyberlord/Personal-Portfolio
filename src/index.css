@@ -161,6 +161,7 @@
   .chat-grow { transform-origin: left; animation: chat-grow 600ms var(--ease-spring) both; }
   .chat-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chat-draw 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
   .chat-scan { animation: chat-scan 1.6s linear forwards; }
+  .reveal:not(.is-visible) .chat-draw { animation-play-state: paused; }
 }
 
 @keyframes chat-rise { from { opacity: 0; transform: translateY(8px); } }
