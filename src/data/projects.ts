@@ -1,4 +1,4 @@
-import { Headphones, Bot, Network, Database, Activity, BrainCircuit, Clapperboard, type LucideIcon } from "lucide-react";
+import { Headphones, Bot, Network, Database, Activity, BrainCircuit, Clapperboard, Plane, type LucideIcon } from "lucide-react";
 
 type BaseProject = {
   name: string;
@@ -33,6 +33,14 @@ export const projects: Project[] = [
       "3D buildings, terrain and aerial photos: City of Boston Planning Department, Boston 3D city model (public domain, PDDL)",
       "Cambridge buildings and distant land: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright",
     ],
+  },
+  {
+    kind: "repo",
+    name: "Boston Flyover | Browser Flight Game",
+    description: "Fly a seaplane over downtown Boston and through ten golden rings, one above each landmark. Plays right in the browser on a computer, tablet or phone, with keyboard or touch controls. Written in plain JavaScript and WebGL2 with no libraries and no build step, on the City of Boston's open 3D city model. Generated with Claude.",
+    url: "https://boston-flyover-game.xingyubiancyberland.workers.dev",
+    icon: Plane,
+    tags: ["JavaScript", "WebGL2", "GLSL", "Open GIS Data"],
   },
   {
     kind: "repo",
