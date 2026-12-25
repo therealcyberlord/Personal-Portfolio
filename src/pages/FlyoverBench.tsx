@@ -1,19 +1,19 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
+import FlightFilm from "@/components/FlightFilm";
 import FlightMap from "@/components/FlightMap";
+import LearningCurve from "@/components/LearningCurve";
 import usePageTitle from "@/hooks/usePageTitle";
 import { posts } from "@/data/posts";
-import { pilots } from "@/data/flyoverBench";
+import { clock, pilots, type Pilot } from "@/data/flyoverBench";
 
 const [post] = posts;
 const [winner, ...others] = pilots;
-const captions = [
-  "Opus 5.5: ten rings in 1:16.5",
-  "Sonnet 5.6: ten rings in 1:18.8",
-  "Sonnet 5.5: nine rings",
-  "Haiku 5.5: three rings",
-];
+const result = ({ name, tries, best }: Pilot) => {
+  const { rings, seconds } = tries[best];
+  return `${name}: ${rings} rings${seconds ? ` in ${clock(seconds)}` : ""}`;
+};
 
 const heading = "display text-3xl text-navy-200";
 const subheading = "font-medium text-navy-200";
@@ -43,58 +43,48 @@ function FlyoverBench() {
 
         <section className="space-y-5">
           <p>
-            I have a small flying game that runs in the browser. You steer a seaplane over a 3D model of Boston, made from the
-            city&apos;s own building data and aerial photos. Ten gold rings float in the air, one at each iconic landmark, like
-            Faneuil Hall, the Public Garden and the Prudential Tower.
+            Over the holiday break I made a small flying game that runs in the browser. Everyone seems to be building 3D games with
+            Claude Opus 5.6, and game development is a part of coding I haven&apos;t explored much.
           </p>
           <p>
-            The goal is to fly through all ten rings as fast as you can. You can take them in any order, so the route matters as
-            well as the steering.
+            The premise is simple: you steer a seaplane over a 3D model of Boston, made from the city&apos;s own building data and
+            aerial photos. Ten gold rings float in the air, one at each iconic landmark, like Faneuil Hall, the Public Garden and the
+            Prudential Tower. You can go up, down, left and right, and you can speed up. The goal is to fly through all ten rings as
+            fast as you can, in any order.
           </p>
           <p>
-            I wondered what would happen if AI models played it, so I gave the controls to five Claude models, all running in
-            Claude Code. None of them saw the source code. Each got the same short brief: what the keys do, how the rings work, and
-            that the best of three tries counts.
+            Models keep doing well on some of the most challenging benchmarks. I wanted to see what happens in an environment they
+            have never seen before. Games tell a lot about decision making, so I turned mine into a simple benchmark: can Claude
+            models, running in the Claude Code harness, learn as they go?
           </p>
         </section>
 
         <figure className="max-w-5xl!">
-          <img
-            src="/images/blog/flyover-garden.webp"
-            width={1600}
-            height={900}
-            alt="A seaplane flying low over the lagoon in Boston's Public Garden, toward a golden ring, with the downtown towers behind"
-            className={photo}
-          />
-          <figcaption className={caption}>Figure 1. Opus 5.6 reaches the Public Garden, 19 seconds into the winning flight.</figcaption>
+          <FlightFilm pilot={winner} />
+          <figcaption className={caption}>
+            Figure 1. The winning flight: Opus 5.6 catches all ten rings in 38 seconds. The pauses for thinking are cut out, and
+            there is no sound.
+          </figcaption>
         </figure>
 
         <section className="space-y-5">
-          <h2 className={heading}>The rules</h2>
+          <h2 className={heading}>How the game works</h2>
           <ul className={list}>
             <li>The game stands still while a model thinks, so only flying time counts.</li>
             <li>
-              A <strong className={subheading}>move</strong> is one message from the model to the game. It says which keys to
-              hold and for how long, up to ten seconds in all. For example,{" "}
-              <code className={key}>W+A 1.5, D 2</code> is one move with two steps: climb and turn left for 1.5 seconds,
-              then turn right for 2. There is also a fast key, <code className={key}>FAST</code>, which makes the
-              plane about 2.6 times as fast as normal.
+              A <strong className={subheading}>move</strong> says which keys to hold and for how long, up to ten seconds in all.{" "}
+              <code className={key}>W+A 1.5, D 2</code> means climb and turn left for 1.5 seconds, then turn right for 2. Holding{" "}
+              <code className={key}>FAST</code> makes the plane about 2.6 times as fast.
             </li>
             <li>
-              The game flies the move, stops again, and reports the height, the speed and where one ring is: the ring its arrow
-              points at. The model is free to ignore the arrow. It can also ask for a screenshot, which shows the other rings too
-              and does not use up a move.
+              After each move the game reports the height, the speed and where its arrow points, usually to the nearest ring still to catch. The
+              model can ignore the arrow. It can also ask for a screenshot, which does not use up a move.
             </li>
+            <li>Hitting a building puts the plane back about three seconds, and the clock keeps running.</li>
             <li>
-              If the plane hits a building, the game puts it back where it was about three seconds earlier. The clock keeps
-              running.
+              A try ends when all ten rings are caught, after 60 moves, or when the model gives up. Most rings wins, then the fastest
+              time.
             </li>
-            <li>
-              Each try allows 60 moves. That makes short moves costly: 60 moves of one second add up to just one minute in
-              the air.
-            </li>
-            <li>A try ends when all ten rings are caught, when the moves run out, or when the model gives up.</li>
-            <li>Most rings wins. Equal rings go to the faster time.</li>
           </ul>
         </section>
 
@@ -104,55 +94,57 @@ function FlyoverBench() {
             width={1600}
             height={1120}
             loading="lazy"
-            alt="The seaplane banking over Boston's waterfront, with a golden ring marked Faneuil Hall, 130 m, just ahead"
+            alt="The seaplane high over Boston, facing a ring above a glass tower and a second ring behind it, while a gold arrow points right to the State House, 1.0 km"
             className={photo}
           />
           <dl className="card mt-4 space-y-4 text-base">
             <div>
               <dt className="text-navy-400">The game says</dt>
               <dd className={quote}>
-                28.7s | 7/10 rings | 106 m high | 535 km/h | target Faneuil Hall, 130 m away, on screen at x 32, y -14
+                3.0s | 0/10 rings | 291 m high | 493 km/h | target State House, 1.0 km away, OFF SCREEN, arrow points 90 deg
               </dd>
             </div>
             <div>
               <dt className="text-navy-400">Opus 5.6 answers with one move</dt>
-              <dd className={quote}>D+S+FAST 0.1, D+FAST 0.1, FAST 0.4, W+FAST 0.75</dd>
+              <dd className={quote}>FAST 1.9, D+W+FAST 0.2, FAST 0.35</dd>
             </div>
           </dl>
-          <figcaption className={caption}>Figure 2. One move in the winning flight. It caught Faneuil Hall and lined up the next ring.</figcaption>
+          <figcaption className={caption}>
+            Figure 2. One move in the winning flight. The arrow says turn right. Opus 5.6 ignores it and flies straight at the two
+            Back Bay towers, 200 Clarendon and the Prudential.
+          </figcaption>
         </figure>
 
         <section className="space-y-5">
-          <h2 className={heading}>Setup: every pilot ran in Claude Code</h2>
+          <h2 className={heading}>Setup: every model ran in Claude Code</h2>
           <p>
-            A model on its own only writes text. To fly, it needs a harness: the program around it that gives it tools, runs
-            them and hands back what happened. Here the harness was Claude Code, in its desktop app.
+            A model on its own only writes text. To fly, it needs a harness: the program around it that gives it tools, runs them and
+            hands back what happened. Here that was Claude Code.
           </p>
           <p>
-            The app has a built-in browser, so the game was open right there. Each pilot was a fresh Claude Code agent, and the
-            brief allowed it two tools: one to send a move to the game, and one to take a screenshot. The pilots flew one at a time.
+            A script ran the whole experiment, one model at a time. Each model got a fresh Claude Code with its built-in tools
+            switched off, the same brief, the same effort setting (high) and the same four tools: start a try, send a move, take a
+            screenshot and give up.
           </p>
           <p>
-            The three tries were not stateless. Each model flew all of them in one conversation, so on tries two and three it
-            still had its earlier moves and the game&apos;s reports in memory, and could learn from them. Only the first try
-            started from zero.
+            The five tries were not stateless. Each model flew all of them in one conversation, so from the second try on it still
+            had its earlier moves and the game&apos;s reports in memory. That is the main topic of this experiment: can a harness learn
+            from its own tries, and does the model change the learning curve?
           </p>
         </section>
 
         <section className="space-y-5">
           <h2 className={heading}>Results</h2>
           <p>
-            I scored each model by its best try. I also went through the saved log of all 717 moves to measure how each one flew.
-          </p>
-          <p>
-            Opus 5.6 came first, with all ten rings in 37.2 seconds. Opus 5.5 and Sonnet 5.6 also caught all ten, in about twice
-            the time. Sonnet 5.5 reached nine rings, and Haiku 5.5 reached three.
+            Opus 5.6 came first, with all ten rings in 38 seconds. Sonnet 5.6, Opus 5.5 and Sonnet 5.5 also caught all ten, and
+            Haiku 5.5 ended one short. As a check I replayed all 25 tries from their saved moves, and every one came out exactly the
+            same.
           </p>
           <table className={table}>
-            <caption className={tableCaption}>Table 1. Rings caught in each try, with the time if it caught all ten. Best try in gold.</caption>
+            <caption className={tableCaption}>Table 1. Rings caught in each try, with the time if it was all ten. Best try in gold.</caption>
             <thead className="text-navy-500">
               <tr className="border-b border-navy-700">
-                {["Model", "Try 1", "Try 2", "Try 3"].map((column) => (
+                {["Model", ...pilots[0].tries.map((_, i) => `Try ${i + 1}`)].map((column) => (
                   <th key={column} scope="col" className="py-2 pr-2 font-normal">{column}</th>
                 ))}
               </tr>
@@ -163,26 +155,96 @@ function FlyoverBench() {
                   <th scope="row" className="py-3 pr-2 font-medium whitespace-nowrap text-navy-200">{pilot.name}</th>
                   {pilot.tries.map((attempt, i) => (
                     <td key={i} className={`py-3 pr-2 whitespace-nowrap ${i === pilot.best ? "text-gold-400" : ""}`}>
-                      {attempt.rings} {attempt.rings === 1 ? "ring" : "rings"}
+                      {attempt.rings}
                       {i === pilot.best && <span className="sr-only"> best</span>}
-                      {attempt.time && <span className="block font-mono text-xs">{attempt.time}</span>}
+                      {attempt.seconds && <span className="block font-mono text-[10px] sm:text-xs">{clock(attempt.seconds)}</span>}
                     </td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className={heading}>Did they learn?</h2>
           <p>
-            Seven of the 15 tries caught all ten rings. The three models that finished did it at least twice, and each time they
-            were faster than before.
+            Yes, within one conversation. Nothing changed between tries except the record of earlier moves, and with it all five
+            models flew their best try last. Sonnet 5.5 and Haiku caught more rings every single time. The harness was the same for
+            everyone, so the different curves probably come from the models.
+          </p>
+        </section>
+
+        <figure className="max-w-5xl!">
+          <LearningCurve />
+          <figcaption className={caption}>
+            Figure 3. Every try in order, lower is better. Below the line are tries that caught all ten rings, placed by time. Above
+            it are tries that missed some, with the number caught.
+          </figcaption>
+        </figure>
+
+        <section className="space-y-5">
+          <p>They learned in two ways.</p>
+          <p>
+            <strong className={subheading}>Replay and add.</strong> The game has no luck in it, so old moves can be flown again, and
+            four of the models did that. Haiku did it most: each try began by repeating the one before, then went a little further. Its last try
+            packed the first 117 seconds of the fourth into 17 moves instead of 49, and the moves it saved bought three more rings.
+          </p>
+          <p>
+            <strong className={subheading}>Plan again.</strong> Opus 5.6 copied almost nothing. After its first try it changed the
+            order of the rings, then flew that new route a little tighter each time.
+          </p>
+          <p>
+            Even a failed try could pay off. Sonnet 5.6 used its third to test a faster start, crashed twice and gave up after five
+            rings. But the start itself worked, and its last two tries both open with it.
+          </p>
+          <h3 className={subheading}>Does it bottom out?</h3>
+          <p>
+            For Opus 5.6, it looks that way. It gained 22 seconds on its second try, then 7.8, then 1.0, then 0.5. Not much was left:
+            I checked every possible order of the ten rings, and the one it switched to is the shortest. Even straight lines between
+            those rings at top speed would take about 33 seconds.
+          </p>
+          <p>The others still had room. Sonnet 5.5 and Haiku were still improving when they ran out of tries.</p>
+        </section>
+
+        <section className="space-y-5">
+          <h2 className={heading}>What set the winner apart</h2>
+          <p>I went through the log of all 1,174 moves and found four differences. I did not test which of them decided the race.</p>
+          <p>
+            <strong className={subheading}>Route.</strong> Sonnet 5.6, Opus 5.5 and Haiku followed the arrow on every try: down to the
+            Back Bay, at the bottom left of the map, and then all the way back with nothing to catch. Even a perfect flight in that
+            order would take about 45 seconds. Opus 5.6 caught the two Back Bay towers first, which left one clean sweep through the
+            other eight rings.
+          </p>
+        </section>
+
+        <figure className="max-w-5xl!">
+          <Reveal>
+            <FlightMap pilot={winner} large />
+          </Reveal>
+          <figcaption className={caption}>Figure 4. The winner&apos;s route: the two Back Bay towers first, then one sweep up to Old North Church.</figcaption>
+        </figure>
+
+        <section className="space-y-5">
+          <p>
+            <strong className={subheading}>Speed.</strong> The more a model held the fast key, the better it placed. That is not a
+            rule, though: in an earlier race Sonnet 5.5 held it 76% of the time and still came fourth.
+          </p>
+          <p>
+            <strong className={subheading}>Looking.</strong> Opus 5.6 took a screenshot before almost every move. The others mostly
+            flew by the game&apos;s text report, and Opus 5.5 flew its best try without looking once.
+          </p>
+          <p>
+            <strong className={subheading}>Thinking time.</strong> The winner did not just think longer. Opus 5.6 spent less time than
+            Haiku, and Sonnet 5.6 thought the longest and came second.
           </p>
           <table className={table}>
             <caption className={tableCaption}>
-              Table 2. How each model flew, over all three tries. Fast is the share of flying time with the fast key held.
+              Table 2. How each model flew, over all five tries. Fast is the share of flying time with the fast key held.
             </caption>
             <thead className="text-navy-500">
-              <tr className="border-b border-navy-700 align-bottom text-xs sm:text-base">
-                {["Model", "Rings of 30", "Moves", "Seconds per move", "Fast", "Screen\u00adshots"].map((column) => (
+              <tr className="border-b border-navy-700">
+                {["Model", "Fast", "Screenshots", "Thinking"].map((column) => (
                   <th key={column} scope="col" className="py-2 pr-2 font-normal">{column}</th>
                 ))}
               </tr>
@@ -191,101 +253,40 @@ function FlyoverBench() {
               {pilots.map(({ name, flew }) => (
                 <tr key={name} className="border-b border-navy-800">
                   <th scope="row" className="py-3 pr-2 font-medium text-navy-200">{name}</th>
-                  {[flew.rings, flew.moves, flew.perMove, `${flew.fast}%`, flew.screenshots].map((value, i) => (
-                    <td key={i} className="py-3 pr-2">{value}</td>
-                  ))}
+                  <td className="py-3 pr-2">{flew.fast}%</td>
+                  <td className="py-3 pr-2">{flew.screenshots}</td>
+                  <td className="py-3 pr-2">{flew.thinking} min</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </section>
 
-        <section className="space-y-5">
-          <h2 className={heading}>What the logs show</h2>
-          <p>Five patterns stand out. I did not test which of them decided the race.</p>
-          <h3 className={subheading}>Route</h3>
-          <p>
-            The game points an arrow at one ring at a time, and the other models mostly followed it. On try one, Opus 5.6 went
-            downtown first and finished in a minute. Then it switched. For the next two tries it caught the three Back Bay rings
-            first, at the bottom left of the map, which left one clean sweep through the other seven. Its time fell to 38.5
-            seconds, then 37.2.
-          </p>
-        </section>
-
-        <figure className="max-w-5xl!">
-          <Reveal>
-            <FlightMap pilot={winner} large />
-          </Reveal>
-          <figcaption className={caption}>Figure 3. The winning flight, Opus 5.6: ten rings in 37.2 seconds.</figcaption>
-        </figure>
-
-        <section>
-          <p>
-            Opus 5.5 and Sonnet 5.6 kept to one order on all three tries: the State House first, then down to the Back Bay. From
-            there they had to fly back across the city with nothing to catch. On their best tries that took 22.9 and 21.1
-            seconds. That is more than half of their gap to the winner.
-          </p>
-        </section>
-
         <div className="max-w-5xl!">
           <div className="grid gap-6 md:grid-cols-2">
-            {others.map((pilot, i) => (
+            {others.map((pilot) => (
               <figure key={pilot.name}>
                 <FlightMap pilot={pilot} />
-                <figcaption className={caption}>{captions[i]}</figcaption>
+                <div className="mt-4">
+                  <FlightFilm pilot={pilot} />
+                </div>
+                <figcaption className={caption}>{result(pilot)}</figcaption>
               </figure>
             ))}
           </div>
           <p className={caption}>
-            Figure 4. The best try of the other four models. Gold dots are rings the model caught, empty dots are rings it
-            missed. A loose end partway along the line is a crash.
+            Figure 5. The best try of the other four models, as a map and a film. Gold dots are rings the model caught, empty dots
+            are rings it missed.
           </p>
         </div>
 
         <section className="space-y-5">
-          <h3 className={subheading}>Speed</h3>
-          <p>
-            Opus 5.6 held the fast key for the whole of its best try. Haiku never used it. But speed alone was not enough: Sonnet
-            5.5 held the key 76% of the time and never caught all ten rings.
-          </p>
-          <h3 className={subheading}>Length of each move</h3>
-          <p>
-            The three models that finished flew 1.6 to 2.0 seconds per move. The other two flew 1.2 and 0.9. Five of the 15
-            tries ended because the model had used all 60 moves. Three more ended because the model gave up: Haiku twice, Sonnet
-            5.5 once.
-          </p>
-          <p>
-            On its best try, Haiku spent 60 moves on 45 seconds of flying, mostly small turns that went too far and had to be
-            turned back. Opus 5.6 crossed the whole city in 19 moves.
-          </p>
-          <h3 className={subheading}>Looking</h3>
-          <p>
-            Screenshots were optional, because the game&apos;s text report is enough to steer by. Opus 5.6 looked before almost
-            every move, 80 times in all. Sonnet 5.6 looked once, flew by the numbers, and still caught all ten rings twice.
-          </p>
-          <p>
-            Sonnet 5.6 also reused its own flight. The same keys give almost the same flight every time, so on its second try it
-            repeated the first 76 seconds of its first try, packed into 11 moves instead of 51. That left enough moves to catch
-            all ten rings. Its third and best try was mostly new: it left the old path after 12 seconds.
-          </p>
-          <h3 className={subheading}>Thinking time</h3>
-          <p>
-            Only flying time counts, so did the winner just think longer? It did take its time: 15 minutes for its three tries.
-            But Sonnet 5.5 took almost as long and never caught all ten rings, while Sonnet 5.6 did it twice and needed only
-            about five.
-          </p>
-        </section>
-
-        <section className="space-y-5">
           <h2 className={heading}>Limitations</h2>
-          <ul className={list}>
-            <li>The sample is small: one pilot per model. Second and third place are only 2.3 seconds apart.</li>
-            <li>
-              The setups were not identical. Opus 5.5 and Sonnet 5.5 each had their own Claude Code session, and the other
-              three ran as helpers inside one shared session.
-            </li>
-            <li>Opus 5.6 also helped build the game, but every pilot started with a clean context.</li>
-          </ul>
+          <p>
+            One run per model is a small sample, so each curve shows a pattern, not proof. In two earlier races of three tries, Opus
+            5.6 also won, at 37.2 and 39.5 seconds, but Sonnet 5.6 and Opus 5.5 traded second place.
+          </p>
+          <p>Opus 5.6 also helped me build the game, but no model could see its code during the race.</p>
         </section>
 
         <section className="space-y-5">
@@ -295,13 +296,10 @@ function FlyoverBench() {
             width={1600}
             height={900}
             loading="lazy"
-            alt="The seaplane over the North End, with the message All ten in 0:37"
+            alt="The seaplane over the North End, with the message All ten in 0:38"
             className={photo}
           />
-          <p>
-            You get the same city and the same rings, but the game will not wait while you think. The time to beat is 37.2
-            seconds.
-          </p>
+          <p>The time to beat is 38 seconds.</p>
           <a
             href="https://flyover.xingyubian.com"
             target="_blank"
@@ -316,7 +314,7 @@ function FlyoverBench() {
         </section>
 
         <footer className="border-t border-navy-800 pt-6 font-mono text-xs leading-relaxed text-navy-500">
-          Pictures and flight paths are made by replaying each model&apos;s saved moves. City model and aerial photos: City of
+          Pictures, films and flight paths are made by replaying each model&apos;s saved moves. City model and aerial photos: City of
           Boston. Some map data © OpenStreetMap contributors.
         </footer>
       </article>
