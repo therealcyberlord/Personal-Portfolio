@@ -216,7 +216,7 @@ function FlyoverBench() {
 
         <section className="space-y-5">
           <h2 className={heading}>What set the winner apart</h2>
-          <p>I went through the log of all 1,174 moves and found four differences. I did not test which of them decided the race.</p>
+          <p>I went through the log of all 1,174 moves and found four differences.</p>
           <p>
             <strong className={subheading}>Route.</strong> Sonnet 5.6, Opus 5.5 and Haiku followed the arrow on every try: down to the
             Back Bay, at the bottom left of the map, and then all the way back with nothing to catch. Even a perfect flight in that
