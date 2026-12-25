@@ -77,8 +77,9 @@ function FlyoverBench() {
               <code className={key}>FAST</code> makes the plane about 2.6 times as fast.
             </li>
             <li>
-              After each move the game reports the height, the speed and where its arrow points, usually to the nearest ring still to catch. The
-              model can ignore the arrow. It can also ask for a screenshot, which does not use up a move.
+              After each move the game reports the height, the speed and where its arrow points. The arrow starts on the State House.
+              After that, it usually points to the nearest ring left. The model can ignore it. It can also ask for a screenshot, which
+              does not use up a move.
             </li>
             <li>Hitting a building puts the plane back about three seconds, and the clock keeps running.</li>
             <li>
@@ -110,8 +111,8 @@ function FlyoverBench() {
             </div>
           </dl>
           <figcaption className={caption}>
-            Figure 2. One move in the winning flight. The arrow says turn right. Opus 5.6 ignores it and flies straight at the two
-            Back Bay towers, 200 Clarendon and the Prudential.
+            Figure 2. One move in the winning flight. The arrow says turn back to the State House, where it always starts. Opus 5.6
+            ignores it and flies straight at the two Back Bay towers, 200 Clarendon and the Prudential.
           </figcaption>
         </figure>
 
