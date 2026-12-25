@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import FlightFilm from "@/components/FlightFilm";
 import FlightMap from "@/components/FlightMap";
-import LearningCurve from "@/components/LearningCurve";
+import RingsByTry from "@/components/RingsByTry";
+import TimesByTry from "@/components/TimesByTry";
 import usePageTitle from "@/hooks/usePageTitle";
 import { posts } from "@/data/posts";
 import { clock, pilots, type Pilot } from "@/data/flyoverBench";
@@ -177,11 +178,8 @@ function FlyoverBench() {
         </section>
 
         <figure className="max-w-5xl!">
-          <LearningCurve />
-          <figcaption className={caption}>
-            Figure 3. Every try in order, lower is better. Below the line are tries that caught all ten rings, placed by time. Above
-            it are tries that missed some, with the number caught.
-          </figcaption>
+          <RingsByTry />
+          <figcaption className={caption}>Figure 3. Rings caught in each of the five tries. Gold bars are tries that caught all ten.</figcaption>
         </figure>
 
         <section className="space-y-5">
@@ -208,6 +206,14 @@ function FlyoverBench() {
           <p>The others still had room. Sonnet 5.5 and Haiku were still improving when they ran out of tries.</p>
         </section>
 
+        <figure className="max-w-5xl!">
+          <TimesByTry />
+          <figcaption className={caption}>
+            Figure 4. Time for each try that caught all ten rings, lower is faster. A gap is a try that missed at least one. Haiku
+            never caught all ten, so it has no times.
+          </figcaption>
+        </figure>
+
         <section className="space-y-5">
           <h2 className={heading}>What set the winner apart</h2>
           <p>I went through the log of all 1,174 moves and found four differences. I did not test which of them decided the race.</p>
@@ -223,7 +229,7 @@ function FlyoverBench() {
           <Reveal>
             <FlightMap pilot={winner} large />
           </Reveal>
-          <figcaption className={caption}>Figure 4. The winner&apos;s route: the two Back Bay towers first, then one sweep up to Old North Church.</figcaption>
+          <figcaption className={caption}>Figure 5. The winner&apos;s route: the two Back Bay towers first, then one sweep up to Old North Church.</figcaption>
         </figure>
 
         <section className="space-y-5">
@@ -276,7 +282,7 @@ function FlyoverBench() {
             ))}
           </div>
           <p className={caption}>
-            Figure 5. The best try of the other four models, as a map and a film. Gold dots are rings the model caught, empty dots
+            Figure 6. The best try of the other four models, as a map and a film. Gold dots are rings the model caught, empty dots
             are rings it missed.
           </p>
         </div>
